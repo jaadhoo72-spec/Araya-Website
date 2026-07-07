@@ -60,15 +60,24 @@
 
   function updateHeaderState() {
     if (!header) return;
+
+    // Pages with no hero section (e.g. Accessories) have nothing to be
+    // transparent over, so the header stays permanently solid.
+    if (!hero) {
+      header.classList.add('is-scrolled');
+      header.classList.remove('is-transparent');
+      return;
+    }
+
     const scrollY = window.scrollY;
-    const heroHeight = hero ? hero.offsetHeight : 0;
+    const heroHeight = hero.offsetHeight;
 
     header.classList.toggle('is-scrolled', scrollY > 40);
 
     // Transparent only while the hero is visible behind the header AND we
     // haven't scrolled past it yet.
-    const overHero = hero && scrollY < heroHeight - 80;
-    header.classList.toggle('is-transparent', Boolean(overHero) && scrollY <= 40);
+    const overHero = scrollY < heroHeight - 80;
+    header.classList.toggle('is-transparent', overHero && scrollY <= 40);
   }
 
   window.addEventListener('scroll', updateHeaderState, { passive: true });
@@ -166,14 +175,14 @@
   /* Shared overlay closes whichever mobile/filter drawer is open */
   overlay && overlay.addEventListener('click', () => {
     if (mobileMenu.classList.contains('is-open')) closePanel(mobileMenu, mobileMenuToggle);
-    if (filterPanel.classList.contains('is-open')) closePanel(filterPanel, filterToggle);
+    if (filterPanel && filterPanel.classList.contains('is-open')) closePanel(filterPanel, filterToggle);
   });
 
   /* Escape key closes any open panel */
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (mobileMenu.classList.contains('is-open')) closePanel(mobileMenu, mobileMenuToggle);
-    if (filterPanel.classList.contains('is-open')) closePanel(filterPanel, filterToggle);
+    if (filterPanel && filterPanel.classList.contains('is-open')) closePanel(filterPanel, filterToggle);
     if (cartPanel.classList.contains('is-open')) closeCart();
     if (searchPanel.classList.contains('is-open')) toggleSearch(false);
     if (quickviewModal.classList.contains('is-open')) closeQuickview();
