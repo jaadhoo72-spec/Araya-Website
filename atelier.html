@@ -114,10 +114,10 @@
           <a class="icon-btn d-none d-sm-inline-flex" href="#" aria-label="Account">
             <i class="bi bi-person" aria-hidden="true"></i>
           </a>
-          <a class="icon-btn" href="#" aria-label="Wishlist, 0 items">
+          <button class="icon-btn" type="button" id="wishlistToggle" aria-label="Wishlist, 0 items" aria-expanded="false" aria-controls="wishlistPanel">
             <i class="bi bi-heart" aria-hidden="true"></i>
             <span class="icon-badge" id="wishlistCount">0</span>
-          </a>
+          </button>
           <button class="icon-btn" type="button" id="cartToggle" aria-label="Shopping cart, 0 items" aria-expanded="false" aria-controls="cartPanel">
             <i class="bi bi-bag" aria-hidden="true"></i>
             <span class="icon-badge" id="cartCount">0</span>
@@ -307,7 +307,7 @@
             <li><a href="index.html#collection">Abayas</a></li>
             <li><a href="index.html#featured">Occasion Wear</a></li>
             <li><a href="accessories.html">Accessories</a></li>
-            <li><a href="#">Gift Cards</a></li>
+            <li><a href="giftcard.html">Gift Cards</a></li>
           </ul>
         </nav>
 
@@ -324,8 +324,10 @@
         <nav class="footer-col" aria-label="Customer care">
           <h3>Customer Care</h3>
           <ul>
-            <li><a href="#">Contact Us</a></li>
-            <li><a href="#">Size Guide</a></li>
+            <li><a href="#" data-contact-trigger>Contact Us</a></li>
+            <li><a href="sizeguide.html">Size Guide</a></li>
+            <li><a href="care.html">Abaya Care</a></li>
+            <li><a href="giftcard-request.html">Custom Gift Request</a></li>
             <li><a href="#">Shipping</a></li>
             <li><a href="#">Returns &amp; Exchanges</a></li>
             <li><a href="#">FAQ</a></li>
@@ -355,7 +357,48 @@
       <p class="cart-empty">Your bag is currently empty.</p>
     </div>
     <div class="cart-drawer-footer">
-      <a href="#" class="btn btn-luxury w-100">Checkout</a>
+      <button type="button" id="checkoutBtn" class="btn btn-luxury w-100">Checkout</button>
+    </div>
+  </div>
+
+  <!-- Wishlist Drawer -->
+  <div class="overlay" id="wishlistOverlay"></div>
+  <div class="cart-drawer wishlist-drawer" id="wishlistPanel" role="dialog" aria-modal="true" aria-labelledby="wishlistTitle" aria-hidden="true">
+    <div class="cart-drawer-header">
+      <h2 id="wishlistTitle">Your Wishlist</h2>
+      <button class="icon-btn" id="wishlistClose" aria-label="Close wishlist"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="cart-drawer-body" id="wishlistItems">
+      <p class="cart-empty">Your wishlist is empty.</p>
+    </div>
+    <div class="cart-drawer-footer">
+      <button type="button" id="wishlistMoveAll" class="btn btn-luxury w-100" disabled>Move All to Bag</button>
+    </div>
+  </div>
+
+  <!-- Contact Us Modal -->
+  <div class="overlay" id="contactOverlay"></div>
+  <div class="contact-modal" id="contactModal" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle" aria-hidden="true">
+    <div class="contact-modal-dialog">
+      <button class="icon-btn quickview-close" id="contactModalClose" aria-label="Close contact form"><i class="bi bi-x-lg"></i></button>
+      <h2 id="contactModalTitle">Get in Touch</h2>
+      <p class="quickview-desc">Questions about an order, sizing, or anything else — we usually reply within a day.</p>
+      <form id="contactForm">
+        <label class="contact-field">
+          <span>Name</span>
+          <input type="text" name="name" required autocomplete="name">
+        </label>
+        <label class="contact-field">
+          <span>Email</span>
+          <input type="email" name="email" required autocomplete="email">
+        </label>
+        <label class="contact-field">
+          <span>Message</span>
+          <textarea name="message" rows="4" required></textarea>
+        </label>
+        <button type="submit" class="btn btn-luxury w-100">Send Message</button>
+      </form>
+      <p class="newsletter-note" id="contactFormNote" role="status" aria-live="polite" style="color:var(--c-ink-soft);"></p>
     </div>
   </div>
 

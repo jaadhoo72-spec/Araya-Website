@@ -602,6 +602,14 @@ select:focus-visible {
 }
 .filter-panel-header { display: none; }
 
+.filter-panel-top {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.75rem;
+}
+.filter-panel-top .link-underline { font-size: 0.75rem; border-color: transparent; }
+.filter-panel-top .link-underline:hover { border-color: var(--c-gold); }
+
 .filter-group { padding-block: var(--space-sm); border-bottom: 1px solid var(--c-border); }
 .filter-group:last-of-type { border-bottom: none; }
 .filter-title {
@@ -612,6 +620,20 @@ select:focus-visible {
   font-weight: 600;
   margin-bottom: 0.85rem;
 }
+
+/* Products hidden by the active filter set */
+.product-card.is-filtered-out { display: none; }
+
+/* Empty state when no products match the active filters */
+.no-results-message {
+  display: none;
+  text-align: center;
+  padding: var(--space-xl) 1rem;
+  color: var(--c-ink-soft);
+}
+.no-results-message.is-visible { display: block; }
+.no-results-message i { font-size: 1.6rem; color: var(--c-gold); margin-bottom: 0.75rem; display: block; }
+.no-results-message p { margin-bottom: 0.75rem; }
 
 .filter-check {
   display: flex;
@@ -749,6 +771,20 @@ select:focus-visible {
 .wishlist-btn:hover { transform: scale(1.08); }
 .wishlist-btn.is-active { color: var(--c-gold); }
 .wishlist-btn.is-active i::before { content: "\f415"; } /* bi-heart-fill */
+
+.quickadd-btn {
+  position: absolute;
+  top: calc(0.7rem + 36px + 0.5rem); right: 0.7rem;
+  z-index: 3;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255,255,255,0.9);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--c-ink);
+  transition: background var(--dur-fast), transform var(--dur-fast) var(--ease-luxury), color var(--dur-fast);
+}
+.quickadd-btn:hover { transform: scale(1.08); background: var(--c-ink); color: var(--c-white); }
 
 .btn-quickview {
   position: absolute;
@@ -1066,6 +1102,62 @@ select:focus-visible {
 .quickview-full-details { display: block; text-align: center; margin-top: 1rem; }
 
 /* ==========================================================================
+   Contact Us modal
+   ========================================================================== */
+
+.contact-modal {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -48%);
+  width: min(480px, 92vw);
+  max-height: 88vh;
+  overflow: auto;
+  background: var(--c-white);
+  border-radius: var(--radius-md);
+  z-index: 1300;
+  box-shadow: var(--shadow-lift);
+  opacity: 0;
+  pointer-events: none;
+  padding: var(--space-lg);
+  transition: opacity var(--dur-mid) var(--ease-luxury), transform var(--dur-mid) var(--ease-luxury);
+}
+.contact-modal.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+}
+.contact-modal h2 { margin-bottom: 0.5rem; }
+.contact-field {
+  display: block;
+  margin-bottom: 1rem;
+}
+.contact-field span {
+  display: block;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-ink-soft);
+  margin-bottom: 0.4rem;
+}
+.contact-field input,
+.contact-field textarea {
+  width: 100%;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 0.9rem;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  color: var(--c-ink);
+  resize: vertical;
+}
+.contact-field input:focus,
+.contact-field textarea:focus {
+  outline: 2px solid var(--c-gold);
+  outline-offset: 1px;
+  border-color: var(--c-gold);
+}
+
+/* ==========================================================================
    Cart drawer
    ========================================================================== */
 
@@ -1089,6 +1181,26 @@ select:focus-visible {
 .cart-drawer-header h2 { margin: 0; font-size: 1.3rem; }
 .cart-drawer-body { flex: 1; overflow-y: auto; padding: 1.5rem; }
 .cart-empty { color: var(--c-ink-soft); text-align: center; margin-top: 2rem; }
+
+.checkout-confirmation {
+  text-align: center;
+  padding: 2rem 1rem;
+}
+.checkout-confirmation i {
+  font-size: 2.4rem;
+  color: var(--c-gold);
+  display: block;
+  margin-bottom: 1rem;
+}
+.checkout-confirmation h3 {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  margin-bottom: 0.75rem;
+}
+.checkout-confirmation p {
+  color: var(--c-ink-soft);
+  font-size: 0.92rem;
+}
 .cart-drawer-footer { padding: 1.5rem; border-top: 1px solid var(--c-border); }
 
 .cart-line-item {

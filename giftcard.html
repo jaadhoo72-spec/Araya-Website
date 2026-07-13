@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Gift Card — Araya</title>
+  <meta name="description" content="Send an Araya digital gift card to someone you love — choose an amount, add a message, and we'll deliver it by email.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .giftcard-section { padding: calc(var(--header-h) + var(--space-lg)) 0 var(--space-2xl); background: var(--c-ivory); }
+    .giftcard-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+      align-items: start;
+    }
+    @media (min-width: 992px) { .giftcard-layout { grid-template-columns: 1fr 1.1fr; gap: 4rem; } }
+
+    /* Live card preview */
+    .giftcard-preview-wrap { position: sticky; top: calc(var(--header-h) + 1.5rem); }
+    .giftcard-visual {
+      aspect-ratio: 1.6 / 1;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #1B1B1B 0%, #322722 55%, #1B1B1B 100%);
+      color: var(--c-white);
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-lift);
+      position: relative;
+      overflow: hidden;
+    }
+    .giftcard-visual::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 85% 15%, rgba(184,155,94,0.25), transparent 55%);
+    }
+    .giftcard-visual-top { display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 1; }
+    .giftcard-brand { font-family: var(--font-display); font-size: 1.3rem; letter-spacing: 0.22em; }
+    .giftcard-brand em { color: var(--c-beige); font-style: italic; letter-spacing: 0; }
+    .giftcard-amount { font-family: var(--font-display); font-size: clamp(2rem, 5vw, 2.75rem); color: var(--c-beige); position: relative; z-index: 1; }
+    .giftcard-visual-bottom { position: relative; z-index: 1; }
+    .giftcard-to { font-size: 0.8rem; letter-spacing: 0.05em; color: rgba(255,255,255,0.75); margin-bottom: 0.2rem; }
+    .giftcard-to strong { color: var(--c-white); font-weight: 500; }
+    .giftcard-message-preview {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.65);
+      margin-top: 0.6rem;
+      max-height: 3.2em;
+      overflow: hidden;
+    }
+    .giftcard-preview-note { font-size: 0.8rem; color: var(--c-ink-soft); text-align: center; margin-top: 1.25rem; }
+
+    /* Form */
+    .amount-options { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
+    .amount-chip {
+      padding: 0.7rem 1.3rem;
+      border: 1px solid var(--c-border);
+      background: var(--c-white);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      transition: border-color var(--dur-fast), background var(--dur-fast), color var(--dur-fast);
+    }
+    .amount-chip:hover { border-color: var(--c-ink); }
+    .amount-chip.is-active { background: var(--c-ink); color: var(--c-white); border-color: var(--c-ink); }
+
+    .gift-field { display: block; margin-bottom: 1.1rem; }
+    .gift-field span {
+      display: block;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--c-ink-soft);
+      margin-bottom: 0.4rem;
+    }
+    .gift-field input, .gift-field textarea {
+      width: 100%;
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-sm);
+      padding: 0.8rem 1rem;
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      color: var(--c-ink);
+      background: var(--c-white);
+      resize: vertical;
+    }
+    .gift-field input:focus, .gift-field textarea:focus {
+      outline: 2px solid var(--c-gold);
+      outline-offset: 1px;
+      border-color: var(--c-gold);
+    }
+
+    .giftcard-confirmation {
+      display: none;
+      text-align: center;
+      padding: 3rem 1rem;
+      background: var(--c-white);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-soft);
+    }
+    .giftcard-confirmation.is-visible { display: block; }
+    .giftcard-confirmation i { font-size: 2.4rem; color: var(--c-gold); margin-bottom: 1rem; display: block; }
+    .giftcard-confirmation h3 { font-size: 1.4rem; margin-bottom: 0.75rem; }
+    .giftcard-confirmation p { color: var(--c-ink-soft); }
+
+    .giftcard-request-note {
+      margin-top: var(--space-lg);
+      padding: var(--space-md);
+      background: var(--c-white);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .giftcard-request-note i { font-size: 1.5rem; color: var(--c-gold); flex-shrink: 0; }
+    .giftcard-request-note p { margin: 0; font-size: 0.9rem; color: var(--c-ink-soft); }
+  </style>
+</head>
+<body>
+
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="announcement-bar" role="region" aria-label="Store announcements">
+    <div class="announcement-track">
+      <span class="announcement-item">Complimentary shipping on orders over MVR 1,000</span>
+      <span class="announcement-item">Free returns within 30 days</span>
+      <span class="announcement-item">The Winter Araya Collection has arrived</span>
+      <span class="announcement-item" aria-hidden="true">Complimentary shipping on orders over MVR 1,000</span>
+      <span class="announcement-item" aria-hidden="true">Free returns within 30 days</span>
+      <span class="announcement-item" aria-hidden="true">The Winter Araya Collection has arrived</span>
+    </div>
+  </div>
+
+  <header class="site-header is-scrolled" id="siteHeader">
+    <nav class="navbar navbar-expand-lg" aria-label="Main navigation">
+      <div class="container-fluid header-inner">
+        <button class="icon-btn d-lg-none" type="button" id="mobileMenuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+
+        <a class="brand-logo" href="index.html" aria-label="Araya home">
+          <img class="brand-logo-img" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAAAAAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCADIAMgDASIAAhEBAxEB/8QAHAABAAIDAAMAAAAAAAAAAAAAAAYHAQUIAgME/8QANBABAAIBBAAEAggEBwAAAAAAAAECAwQFBhEHEiExCEETFBUiUVaT0xZhcZEjMjNCYqHB/8QAGgEBAQEAAwEAAAAAAAAAAAAAAAECAwQFBv/EACIRAQEAAgEDBAMAAAAAAAAAAAABAhEDEiGRBBRBUhMxUf/aAAwDAQACEQMRAD8AoEB577YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGLT1W1vwiZTnxR8PM3B9FsWqybti3Cm76ec1YpgnH9F1Wk9T3M9/wCf/oZueMsl+UHAGgG/8PONW5fzHQcdpraaK2sm8Rmtjm8V8tLW9omO+/L0JllMZbWgG45tsV+M8u3Tj+TU11V9v1E4ZzVpNIv1ET31Mz17tOEsym4ACgAAAAAAAAAAAAAAAPG/+neP+Mr5+Jj/ABvD3w61fv5tFNe/64MM/wDih/l06D0HMPCnmnhtx/Yeda/W7brdnxUxx9HXJXu1aeTzVvWtomtqxHpMdxKx1fUbmWGcm9fxz6L0jYPhw/Nm7fq5f2T7A+HD82bt+rl/ZNL7rH63wpzi+l0Gt5Jtmi3TLmw6HUavFh1GTF156UtaKzMd+ncd/Nc+h4bo+BfFDxzaNttntocta5cM5r+a/wB7Flrfueo7+9Wfl82NPtfw4aHUYtX/ABLuuonFet64pyZpi8xPcR1GOJn29u2s3vxQ2Xf/AIgdh5ZM5dHsm13ph+ly0mbzSPPNrzWvcx3N/SPWeulk04c88+W3pl1q/ueEb8bNDn1vjrv236WKTn1W40x4oveKRNr0pEdzPpHrPvLQ+IPDd44PvtNn3uMH1i+npnrbDebUmtu4mImYjuYmJif5wknONJn8R/Gjc8nCaZdxx63Nivjz1x2pXHEY6RN7zaI8kRMT6z+Hp2unxly+Eu575pNk57u+p0+7bdpazGfT+ev3b+9bTWto7mY83lmO480fimlnPePox1vt3ny5QF6fYHw4fmzdv1cv7J9gfDh+bd2/Vy/smnL7rH63wr7wX4Xj53zrBsmo1N9PpK4r6jU3x9eeaV6jy179ImZtEd/L1lI/FyfB/RbPqto4dt+urvul1dcM6nJbLOK1a2mMnra3Vp7jr2j+SbcN1PgNw/f8O/bLzDda6vDFqxFpy3reto6mtq/RR3E/1+UPl5j4k+DuK+66rZOGxu267ljyUzam+ljBXu9ZrNvNfuYn177rWJmV12de8uefLuY5a8eXPoxEdREd99Qyy9EAAAAAAAAAAAAAAABJuF8trxza9/0Ntj23c/tfRfVYyaqvdtP7/ep/fvr09YrPfoeIHLa8s1G2ZY2Pbdo+oaGmk8ujr1GXy/77en9o+X4yjIMfjx6ur5TzhPityfh/ENVx3Y/qeGM+onNXV3xebLi7iImKxP3feO4mYnr5IRrNTqNZq82r1efLqNRmvN8uXJabXvafeZmfeXqBcePHG2yd6ADQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/9k=" alt="" width="40" height="40">
+          <span class="brand-logo-text">ARAYA</span>
+        </a>
+
+        <ul class="nav-links d-none d-lg-flex" role="menubar">
+          <li role="none"><a role="menuitem" href="index.html#collection">New Arrivals</a></li>
+          <li role="none"><a role="menuitem" href="index.html#collection">Abayas</a></li>
+          <li role="none"><a role="menuitem" href="index.html#featured">Occasion Wear</a></li>
+          <li role="none"><a role="menuitem" href="accessories.html">Accessories</a></li>
+          <li role="none"><a role="menuitem" href="atelier.html">The Atelier</a></li>
+        </ul>
+
+        <div class="header-icons">
+          <button class="icon-btn" type="button" id="searchToggle" aria-label="Search" aria-expanded="false" aria-controls="searchPanel">
+            <i class="bi bi-search" aria-hidden="true"></i>
+          </button>
+          <a class="icon-btn d-none d-sm-inline-flex" href="#" aria-label="Account">
+            <i class="bi bi-person" aria-hidden="true"></i>
+          </a>
+          <button class="icon-btn" type="button" id="wishlistToggle" aria-label="Wishlist, 0 items" aria-expanded="false" aria-controls="wishlistPanel">
+            <i class="bi bi-heart" aria-hidden="true"></i>
+            <span class="icon-badge" id="wishlistCount">0</span>
+          </button>
+          <button class="icon-btn" type="button" id="cartToggle" aria-label="Shopping cart, 0 items" aria-expanded="false" aria-controls="cartPanel">
+            <i class="bi bi-bag" aria-hidden="true"></i>
+            <span class="icon-badge" id="cartCount">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="search-panel" id="searchPanel" role="search">
+        <div class="container-fluid">
+          <form class="search-form" action="#" method="get">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input type="search" name="q" placeholder="Search for abayas, occasion wear, accessories…" aria-label="Search products">
+            <button type="button" class="search-close" id="searchClose" aria-label="Close search">
+              <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <div class="mobile-menu-header">
+      <span class="brand-logo"><img class="brand-logo-img" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAAAAAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCADIAMgDASIAAhEBAxEB/8QAHAABAAIDAAMAAAAAAAAAAAAAAAYHAQUIAgME/8QANBABAAIBBAAEAggEBwAAAAAAAAECAwQFBhEHEiExCEETFBUiUVaT0xZhcZEjMjNCYqHB/8QAGgEBAQEAAwEAAAAAAAAAAAAAAAECAwQFBv/EACIRAQEAAgEDBAMAAAAAAAAAAAABAhEDEiGRBBRBUhMxUf/aAAwDAQACEQMRAD8AoEB577YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGLT1W1vwiZTnxR8PM3B9FsWqybti3Cm76ec1YpgnH9F1Wk9T3M9/wCf/oZueMsl+UHAGgG/8PONW5fzHQcdpraaK2sm8Rmtjm8V8tLW9omO+/L0JllMZbWgG45tsV+M8u3Tj+TU11V9v1E4ZzVpNIv1ET31Mz17tOEsym4ACgAAAAAAAAAAAAAAAPG/+neP+Mr5+Jj/ABvD3w61fv5tFNe/64MM/wDih/l06D0HMPCnmnhtx/Yeda/W7brdnxUxx9HXJXu1aeTzVvWtomtqxHpMdxKx1fUbmWGcm9fxz6L0jYPhw/Nm7fq5f2T7A+HD82bt+rl/ZNL7rH63wpzi+l0Gt5Jtmi3TLmw6HUavFh1GTF156UtaKzMd+ncd/Nc+h4bo+BfFDxzaNttntocta5cM5r+a/wB7Flrfueo7+9Wfl82NPtfw4aHUYtX/ABLuuonFet64pyZpi8xPcR1GOJn29u2s3vxQ2Xf/AIgdh5ZM5dHsm13ph+ly0mbzSPPNrzWvcx3N/SPWeulk04c88+W3pl1q/ueEb8bNDn1vjrv236WKTn1W40x4oveKRNr0pEdzPpHrPvLQ+IPDd44PvtNn3uMH1i+npnrbDebUmtu4mImYjuYmJif5wknONJn8R/Gjc8nCaZdxx63Nivjz1x2pXHEY6RN7zaI8kRMT6z+Hp2unxly+Eu575pNk57u+p0+7bdpazGfT+ev3b+9bTWto7mY83lmO480fimlnPePox1vt3ny5QF6fYHw4fmzdv1cv7J9gfDh+bd2/Vy/smnL7rH63wr7wX4Xj53zrBsmo1N9PpK4r6jU3x9eeaV6jy179ImZtEd/L1lI/FyfB/RbPqto4dt+urvul1dcM6nJbLOK1a2mMnra3Vp7jr2j+SbcN1PgNw/f8O/bLzDda6vDFqxFpy3reto6mtq/RR3E/1+UPl5j4k+DuK+66rZOGxu267ljyUzam+ljBXu9ZrNvNfuYn177rWJmV12de8uefLuY5a8eXPoxEdREd99Qyy9EAAAAAAAAAAAAAAABJuF8trxza9/0Ntj23c/tfRfVYyaqvdtP7/ep/fvr09YrPfoeIHLa8s1G2ZY2Pbdo+oaGmk8ujr1GXy/77en9o+X4yjIMfjx6ur5TzhPityfh/ENVx3Y/qeGM+onNXV3xebLi7iImKxP3feO4mYnr5IRrNTqNZq82r1efLqNRmvN8uXJabXvafeZmfeXqBcePHG2yd6ADQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/9k=" alt="" width="32" height="32"><span class="brand-logo-text">ARAYA</span></span>
+      <button class="icon-btn" id="mobileMenuClose" aria-label="Close menu">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </div>
+    <ul class="mobile-nav-links">
+      <li><a href="index.html#collection">New Arrivals</a></li>
+      <li><a href="index.html#collection">Abayas</a></li>
+      <li><a href="index.html#featured">Occasion Wear</a></li>
+      <li><a href="accessories.html">Accessories</a></li>
+      <li><a href="atelier.html">The Atelier</a></li>
+      <li><a href="#">Account</a></li>
+    </ul>
+  </div>
+  <div class="overlay" id="overlay"></div>
+
+  <main id="main-content">
+    <section class="giftcard-section reveal">
+      <div class="container">
+        <div style="text-align:center; margin-bottom: var(--space-lg);">
+          <p class="section-eyebrow">Give Araya</p>
+          <h1 class="section-heading">Digital Gift Card</h1>
+          <p class="intro-text">Choose an amount, add a personal note, and we'll email it straight to them
+            — ready to spend on anything in the collection.</p>
+        </div>
+
+        <div class="giftcard-layout">
+          <div class="giftcard-preview-wrap">
+            <div class="giftcard-visual" id="giftcardVisual">
+              <div class="giftcard-visual-top">
+                <span class="giftcard-brand">ARA<em>YA</em></span>
+                <i class="bi bi-gift" style="font-size:1.3rem; color:var(--c-beige);" aria-hidden="true"></i>
+              </div>
+              <div class="giftcard-amount" id="previewAmount">MVR 1,000</div>
+              <div class="giftcard-visual-bottom">
+                <p class="giftcard-to">To: <strong id="previewRecipient">Someone Special</strong></p>
+                <p class="giftcard-to">From: <strong id="previewSender">A Friend</strong></p>
+                <p class="giftcard-message-preview" id="previewMessage">Wishing you something beautiful.</p>
+              </div>
+            </div>
+            <p class="giftcard-preview-note">This preview updates as you fill in the form.</p>
+
+            <div class="giftcard-request-note">
+              <i class="bi bi-box-seam" aria-hidden="true"></i>
+              <p>Want custom packaging or a decorated box for a special occasion? <a href="giftcard-request.html" class="link-underline">Request that here</a>.</p>
+            </div>
+          </div>
+
+          <div>
+            <form id="giftcardForm">
+              <label class="gift-field">
+                <span>Amount</span>
+                <div class="amount-options" id="amountOptions">
+                  <button type="button" class="amount-chip" data-amount="500">MVR 500</button>
+                  <button type="button" class="amount-chip is-active" data-amount="1000">MVR 1,000</button>
+                  <button type="button" class="amount-chip" data-amount="1500">MVR 1,500</button>
+                  <button type="button" class="amount-chip" data-amount="2000">MVR 2,000</button>
+                </div>
+                <input type="number" id="customAmount" min="100" step="50" placeholder="Or enter a custom amount">
+              </label>
+
+              <label class="gift-field">
+                <span>Recipient's Name</span>
+                <input type="text" id="recipientName" placeholder="Someone Special" required>
+              </label>
+
+              <label class="gift-field">
+                <span>Recipient's Email</span>
+                <input type="email" id="recipientEmail" placeholder="their@email.com" required>
+              </label>
+
+              <label class="gift-field">
+                <span>Your Name</span>
+                <input type="text" id="senderName" placeholder="A Friend" required>
+              </label>
+
+              <label class="gift-field">
+                <span>Personal Message (optional)</span>
+                <textarea id="giftMessage" rows="3" placeholder="Wishing you something beautiful."></textarea>
+              </label>
+
+              <button type="submit" class="btn btn-luxury w-100">Send Gift Card</button>
+            </form>
+
+            <div class="giftcard-confirmation" id="giftcardConfirmation">
+              <i class="bi bi-check-circle" aria-hidden="true"></i>
+              <h3>Gift Card Sent</h3>
+              <p id="confirmationDetail">Your gift card has been queued for delivery.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <img class="brand-logo-img" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAAAAAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCADIAMgDASIAAhEBAxEB/8QAHAABAAIDAAMAAAAAAAAAAAAAAAYHAQUIAgME/8QANBABAAIBBAAEAggEBwAAAAAAAAECAwQFBhEHEiExCEETFBUiUVaT0xZhcZEjMjNCYqHB/8QAGgEBAQEAAwEAAAAAAAAAAAAAAAECAwQFBv/EACIRAQEAAgEDBAMAAAAAAAAAAAABAhEDEiGRBBRBUhMxUf/aAAwDAQACEQMRAD8AoEB577YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGLT1W1vwiZTnxR8PM3B9FsWqybti3Cm76ec1YpgnH9F1Wk9T3M9/wCf/oZueMsl+UHAGgG/8PONW5fzHQcdpraaK2sm8Rmtjm8V8tLW9omO+/L0JllMZbWgG45tsV+M8u3Tj+TU11V9v1E4ZzVpNIv1ET31Mz17tOEsym4ACgAAAAAAAAAAAAAAAPG/+neP+Mr5+Jj/ABvD3w61fv5tFNe/64MM/wDih/l06D0HMPCnmnhtx/Yeda/W7brdnxUxx9HXJXu1aeTzVvWtomtqxHpMdxKx1fUbmWGcm9fxz6L0jYPhw/Nm7fq5f2T7A+HD82bt+rl/ZNL7rH63wpzi+l0Gt5Jtmi3TLmw6HUavFh1GTF156UtaKzMd+ncd/Nc+h4bo+BfFDxzaNttntocta5cM5r+a/wB7Flrfueo7+9Wfl82NPtfw4aHUYtX/ABLuuonFet64pyZpi8xPcR1GOJn29u2s3vxQ2Xf/AIgdh5ZM5dHsm13ph+ly0mbzSPPNrzWvcx3N/SPWeulk04c88+W3pl1q/ueEb8bNDn1vjrv236WKTn1W40x4oveKRNr0pEdzPpHrPvLQ+IPDd44PvtNn3uMH1i+npnrbDebUmtu4mImYjuYmJif5wknONJn8R/Gjc8nCaZdxx63Nivjz1x2pXHEY6RN7zaI8kRMT6z+Hp2unxly+Eu575pNk57u+p0+7bdpazGfT+ev3b+9bTWto7mY83lmO480fimlnPePox1vt3ny5QF6fYHw4fmzdv1cv7J9gfDh+bd2/Vy/smnL7rH63wr7wX4Xj53zrBsmo1N9PpK4r6jU3x9eeaV6jy179ImZtEd/L1lI/FyfB/RbPqto4dt+urvul1dcM6nJbLOK1a2mMnra3Vp7jr2j+SbcN1PgNw/f8O/bLzDda6vDFqxFpy3reto6mtq/RR3E/1+UPl5j4k+DuK+66rZOGxu267ljyUzam+ljBXu9ZrNvNfuYn177rWJmV12de8uefLuY5a8eXPoxEdREd99Qyy9EAAAAAAAAAAAAAAABJuF8trxza9/0Ntj23c/tfRfVYyaqvdtP7/ep/fvr09YrPfoeIHLa8s1G2ZY2Pbdo+oaGmk8ujr1GXy/77en9o+X4yjIMfjx6ur5TzhPityfh/ENVx3Y/qeGM+onNXV3xebLi7iImKxP3feO4mYnr5IRrNTqNZq82r1efLqNRmvN8uXJabXvafeZmfeXqBcePHG2yd6ADQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/9k=" alt="Araya" width="44" height="44">
+          <p>Modern modesty, timeless grace. Hand-finished abayas designed and crafted
+            in the Maldives.</p>
+          <div class="footer-social">
+            <a href="#" aria-label="Araya on Instagram"><i class="bi bi-instagram"></i></a>
+            <a href="#" aria-label="Araya on Pinterest"><i class="bi bi-pinterest"></i></a>
+            <a href="#" aria-label="Araya on TikTok"><i class="bi bi-tiktok"></i></a>
+            <a href="#" aria-label="Araya on Facebook"><i class="bi bi-facebook"></i></a>
+          </div>
+        </div>
+
+        <nav class="footer-col" aria-label="Shop">
+          <h3>Shop</h3>
+          <ul>
+            <li><a href="index.html#collection">New Arrivals</a></li>
+            <li><a href="index.html#collection">Abayas</a></li>
+            <li><a href="index.html#featured">Occasion Wear</a></li>
+            <li><a href="accessories.html">Accessories</a></li>
+            <li><a href="giftcard.html">Gift Cards</a></li>
+          </ul>
+        </nav>
+
+        <nav class="footer-col" aria-label="About">
+          <h3>About</h3>
+          <ul>
+            <li><a href="atelier.html">Our Story</a></li>
+            <li><a href="atelier.html">The Atelier</a></li>
+            <li><a href="#">Sustainability</a></li>
+            <li><a href="#">Careers</a></li>
+          </ul>
+        </nav>
+
+        <nav class="footer-col" aria-label="Customer care">
+          <h3>Customer Care</h3>
+          <ul>
+            <li><a href="#" data-contact-trigger>Contact Us</a></li>
+            <li><a href="sizeguide.html">Size Guide</a></li>
+            <li><a href="care.html">Abaya Care</a></li>
+            <li><a href="giftcard-request.html">Custom Gift Request</a></li>
+            <li><a href="#">Shipping</a></li>
+            <li><a href="#">Returns &amp; Exchanges</a></li>
+            <li><a href="#">FAQ</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 Araya. All rights reserved.</p>
+        <div class="payment-icons" aria-label="Accepted payment methods">
+          <i class="bi bi-credit-card" aria-hidden="true"></i>
+          <i class="bi bi-paypal" aria-hidden="true"></i>
+          <i class="bi bi-apple" aria-hidden="true"></i>
+          <i class="bi bi-google" aria-hidden="true"></i>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="overlay" id="cartOverlay"></div>
+  <div class="cart-drawer" id="cartPanel" role="dialog" aria-modal="true" aria-labelledby="cartTitle" aria-hidden="true">
+    <div class="cart-drawer-header">
+      <h2 id="cartTitle">Your Bag</h2>
+      <button class="icon-btn" id="cartClose" aria-label="Close cart"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="cart-drawer-body" id="cartItems">
+      <p class="cart-empty">Your bag is currently empty.</p>
+    </div>
+    <div class="cart-drawer-footer">
+      <button type="button" id="checkoutBtn" class="btn btn-luxury w-100">Checkout</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="wishlistOverlay"></div>
+  <div class="cart-drawer wishlist-drawer" id="wishlistPanel" role="dialog" aria-modal="true" aria-labelledby="wishlistTitle" aria-hidden="true">
+    <div class="cart-drawer-header">
+      <h2 id="wishlistTitle">Your Wishlist</h2>
+      <button class="icon-btn" id="wishlistClose" aria-label="Close wishlist"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="cart-drawer-body" id="wishlistItems">
+      <p class="cart-empty">Your wishlist is empty.</p>
+    </div>
+    <div class="cart-drawer-footer">
+      <button type="button" id="wishlistMoveAll" class="btn btn-luxury w-100" disabled>Move All to Bag</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="contactOverlay"></div>
+  <div class="contact-modal" id="contactModal" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle" aria-hidden="true">
+    <div class="contact-modal-dialog">
+      <button class="icon-btn quickview-close" id="contactModalClose" aria-label="Close contact form"><i class="bi bi-x-lg"></i></button>
+      <h2 id="contactModalTitle">Get in Touch</h2>
+      <p class="quickview-desc">Questions about an order, sizing, or anything else — we usually reply within a day.</p>
+      <form id="contactForm">
+        <label class="contact-field">
+          <span>Name</span>
+          <input type="text" name="name" required autocomplete="name">
+        </label>
+        <label class="contact-field">
+          <span>Email</span>
+          <input type="email" name="email" required autocomplete="email">
+        </label>
+        <label class="contact-field">
+          <span>Message</span>
+          <textarea name="message" rows="4" required></textarea>
+        </label>
+        <button type="submit" class="btn btn-luxury w-100">Send Message</button>
+      </form>
+      <p class="newsletter-note" id="contactFormNote" role="status" aria-live="polite" style="color:var(--c-ink-soft);"></p>
+    </div>
+  </div>
+
+  <!-- Quick View modal present for JS compatibility even though this page has no product grid -->
+  <div class="quickview-modal" id="quickviewModal" role="dialog" aria-modal="true" aria-labelledby="qvTitle" aria-hidden="true">
+    <div class="quickview-dialog">
+      <button class="icon-btn quickview-close" id="quickviewClose" aria-label="Close quick view"><i class="bi bi-x-lg"></i></button>
+      <div class="quickview-body">
+        <img id="qvImage" src="" alt="">
+        <div class="quickview-info">
+          <h2 id="qvTitle"></h2>
+          <p id="qvPrice" class="product-price"></p>
+          <p class="quickview-desc"></p>
+          <button class="btn btn-luxury w-100" id="qvAddToBag">Add to Bag</button>
+          <a href="#" class="link-underline quickview-full-details">View Full Details <i class="bi bi-arrow-up-right"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="overlay" id="quickviewOverlay"></div>
+
+  <div class="toast-message" id="toastMessage" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="script.js"></script>
+
+  <!-- Page-specific: live gift card preview -->
+  <script>
+    (function () {
+      'use strict';
+      const amountOptions = document.getElementById('amountOptions');
+      const customAmount = document.getElementById('customAmount');
+      const recipientName = document.getElementById('recipientName');
+      const senderName = document.getElementById('senderName');
+      const giftMessage = document.getElementById('giftMessage');
+      const form = document.getElementById('giftcardForm');
+      const confirmation = document.getElementById('giftcardConfirmation');
+      const confirmationDetail = document.getElementById('confirmationDetail');
+
+      const previewAmount = document.getElementById('previewAmount');
+      const previewRecipient = document.getElementById('previewRecipient');
+      const previewSender = document.getElementById('previewSender');
+      const previewMessage = document.getElementById('previewMessage');
+
+      let selectedAmount = 1000;
+
+      function updatePreview() {
+        const amount = customAmount.value ? Number(customAmount.value) : selectedAmount;
+        previewAmount.textContent = `MVR ${amount.toLocaleString()}`;
+        previewRecipient.textContent = recipientName.value.trim() || 'Someone Special';
+        previewSender.textContent = senderName.value.trim() || 'A Friend';
+        previewMessage.textContent = giftMessage.value.trim() || 'Wishing you something beautiful.';
+      }
+
+      amountOptions.addEventListener('click', (e) => {
+        const chip = e.target.closest('.amount-chip');
+        if (!chip) return;
+        Array.from(amountOptions.children).forEach((c) => c.classList.remove('is-active'));
+        chip.classList.add('is-active');
+        selectedAmount = Number(chip.dataset.amount);
+        customAmount.value = '';
+        updatePreview();
+      });
+
+      [customAmount, recipientName, senderName, giftMessage].forEach((el) => {
+        el.addEventListener('input', updatePreview);
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amount = customAmount.value ? Number(customAmount.value) : selectedAmount;
+        const email = document.getElementById('recipientEmail').value.trim();
+        confirmationDetail.textContent = `A MVR ${amount.toLocaleString()} gift card will be sent to ${email}.`;
+        form.style.display = 'none';
+        confirmation.classList.add('is-visible');
+      });
+
+      updatePreview();
+    })();
+  </script>
+</body>
+</html>
